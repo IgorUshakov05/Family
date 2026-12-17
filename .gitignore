@@ -1,0 +1,10 @@
+.env
+/server/.env
+/payment/.env
+
+/server/node_modules
+/payment/node_modules
+# Билды
+/server/dist
+/payment/dist
+/ScalleUsers
