@@ -1,1 +1,0 @@
-{"version":3,"file":"WizardRegistration.d.ts","sourceRoot":"","sources":["../../src/types/WizardRegistration.ts"],"names":[],"mappings":"AAAA,MAAM,WAAW,iBAAiB;IAChC,IAAI,EAAE,OAAO,GAAG,UAAU,GAAG,kBAAkB,GAAG,WAAW,CAAC;IAE9D,KAAK,CAAC,EAAE,MAAM,CAAC;IACf,QAAQ,CAAC,EAAE,MAAM,CAAC;IAClB,eAAe,CAAC,EAAE,MAAM,CAAC;CAC1B"}

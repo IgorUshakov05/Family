@@ -1,0 +1,50 @@
+services:
+  server:
+    build: ./server
+    container_name: app-server
+    restart: unless-stopped
+    env_file: ./server/.env
+    ports:
+      - "4000:4000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - app-net
+
+  payment:
+    build: ./payment
+    container_name: app-payment
+    restart: unless-stopped
+    env_file: ./payment/.env
+    ports:
+      - "3001:3001"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - app-net
+
+  mongo:
+    image: mongo:7
+    container_name: app-mongo
+    restart: unless-stopped
+    env_file: ./.env
+    volumes:
+      - mongo_data:/data/db
+    ports:
+      - "27017:27017"
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - app-net
+
+volumes:
+  mongo_data:
+
+networks:
+  app-net:
+    driver: bridge
