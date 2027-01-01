@@ -10,10 +10,9 @@ export const income_payment = (amount, next_payment_date, isAutoPay) => {
 💳 <b>Статус:</b> Оплачено
 💰 <b>Сумма:</b> ${amount} ₽
 📅 <b>Следующее списание:</b> ${next_payment_date}
-${isAutoPay
-        ? "<i>Оплата будет списываться автоматически</i>"
-        : "<i>Автоматическое списание не подключено. Вам потребуется самостоятельно продлевать подписку. Рекомендуем подключить автооплату, чтобы не потерять доступ к сервису.</i>"}
 
+
+<b><a href="https://t.me/HuntTeam_ru">Подпишитесь на нас в телеграм</a></b>
 Спасибо, что выбрали нас! ❤️`;
 };
 export const send_message = async (chat_id, message, keyboard) => {

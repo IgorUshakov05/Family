@@ -1,6 +1,5 @@
 import { message_renew_tomorrow } from "../bot/messages";
 import { sendMessage } from "../bot/sendMessage";
-import remove_keys from "../database/Request/AccessKey.request";
 import { getPayWithFamily, PaymentDay } from "../database/Request/PaymentMethod.request";
 
 const getPrice = (familySize: number): number => {
@@ -32,7 +31,7 @@ export const messageAboutPayTomorrow = async (): Promise<void> => {
 
     console.log(
       `[messageAboutPayToday] Начало рассылки: ${users.length} пользователей`,
-    );
+    );  
 
     for (const user of users) {
       const chatId = user.user?.chat_id;

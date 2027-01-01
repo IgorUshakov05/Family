@@ -9,7 +9,7 @@ import { ComeToFamily } from "../../database/Request/Family.request.js";
 export const registrationWizard = new Scenes.WizardScene<Scenes.WizardContext>(
   "registration",
   // Шаг 1. Проверяем пользователя
-  async (ctx:any) => {
+  async (ctx: any) => {
     const id = ctx.from?.id;
 
     if (!id) {
@@ -26,8 +26,36 @@ export const registrationWizard = new Scenes.WizardScene<Scenes.WizardContext>(
     };
     if (action === "invite" && user_id && user.success) {
       let invite = await ComeToFamily(user_id, user.data.id);
-      await ctx.reply(invite.message);
+      console.log(invite);
 
+      if (!invite.success) {
+        await ctx.reply(invite.message);
+        return ctx.scene.leave();
+      }
+
+      const newMemberName =
+        [user.data.name, user.data.surname].filter(Boolean).join(" ") ||
+        "Новый участник";
+
+      const messageText = `👋 В семью вступил новый участник: ${newMemberName}`;
+
+      // Отправляем всем, кроме текущего пользователя
+      const currentChatId = ctx.chat?.id;
+
+      for (const chatId of invite.chatIds) {
+        if (String(chatId) === String(currentChatId)) continue; // пропускаем текущего
+
+        try {
+          await ctx.telegram.sendMessage(chatId, messageText);
+        } catch (err) {
+          console.error(
+            `Не удалось отправить сообщение chat_id=${chatId}:`,
+            err,
+          );
+        }
+      }
+
+      await ctx.reply(invite.message);
       return ctx.scene.leave();
     }
 
@@ -57,7 +85,7 @@ export const registrationWizard = new Scenes.WizardScene<Scenes.WizardContext>(
   },
 
   // Шаг 2. Получаем логин
-  async (ctx:any) => {
+  async (ctx: any) => {
     if (!ctx.message || !("text" in ctx.message)) {
       return ctx.reply("⚠️ Пожалуйста, отправьте логин текстовым сообщением.");
     }
@@ -95,7 +123,7 @@ export const registrationWizard = new Scenes.WizardScene<Scenes.WizardContext>(
   },
 
   // Шаг 3. Получаем пароль и создаём аккаунт
-  async (ctx:any) => {
+  async (ctx: any) => {
     if (!ctx.message || !("text" in ctx.message)) {
       return ctx.reply("⚠️ Пожалуйста, отправьте пароль текстовым сообщением.");
     }
@@ -180,8 +208,36 @@ export const registrationWizard = new Scenes.WizardScene<Scenes.WizardContext>(
       };
       if (action === "invite" && user_id && result.success) {
         let invite = await ComeToFamily(user_id, result.user.id);
-        await ctx.reply(invite.message);
+        console.log(invite);
 
+        if (!invite.success) {
+          await ctx.reply(invite.message);
+          return ctx.scene.leave();
+        }
+
+        const newMemberName =
+          [result.user.name, result.user.surname].filter(Boolean).join(" ") ||
+          "Новый участник";
+
+        const messageText = `👋 В семью вступил новый участник: ${newMemberName}`;
+
+        // Отправляем всем, кроме текущего пользователя
+        const currentChatId = ctx.chat?.id;
+
+        for (const chatId of invite.chatIds) {
+          if (String(chatId) === String(currentChatId)) continue;
+
+          try {
+            await ctx.telegram.sendMessage(chatId, messageText);
+          } catch (err) {
+            console.error(
+              `Не удалось отправить сообщение chat_id=${chatId}:`,
+              err,
+            );
+          }
+        }
+
+        await ctx.reply(invite.message);
         return ctx.scene.leave();
       }
 

@@ -28,6 +28,7 @@ export const FindUserToLogin = async (chat_id) => {
                 chat_id: user.chat_id,
                 login: user.login,
                 name: user.name || "",
+                user_id_telegram: user.user_id_telegram || "",
                 surname: user.surname || "",
             },
         };

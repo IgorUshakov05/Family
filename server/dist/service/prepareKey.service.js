@@ -8,7 +8,7 @@ export async function PrepareAcessKey(user_id) {
     const encodedName = encodeURIComponent(name ?? "VPN");
     return {
         success: true,
-        key: `vless://${uuid}@${host}:${port}?type=tcp&security=reality&pbk=${publicKey}&fp=chrome&sni=${serverName}&sid=${shortId}&flow=xtls-rprx-vision#${encodedName}`,
+        key: `vless://${uuid}@${host}:${port}?type=tcp&security=reality&flow=xtls-rprx-vision&pbk=${publicKey}&fp=chrome&sni=${serverName}&sid=${shortId}#${encodedName}`,
     };
 }
 //# sourceMappingURL=prepareKey.service.js.map

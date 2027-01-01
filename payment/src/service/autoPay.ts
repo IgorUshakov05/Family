@@ -1,7 +1,11 @@
 import { message_subscription_deleted } from "../bot/messages";
 import { sendMessage } from "../bot/sendMessage";
-import remove_keys from "../database/Request/AccessKey.request";
-import { getPayWithFamily, PaymentDay } from "../database/Request/PaymentMethod.request";
+import { remove_keys } from "../database/Request/AccessKey.request";
+import {
+  getPayWithFamily,
+  PaymentDay,
+} from "../database/Request/PaymentMethod.request";
+import { removeUserKeyFromServer } from "./removeUserKeysOfServer";
 
 /** Цена подписки в зависимости от размера семьи */
 const getPrice = (familySize: number): number => {
@@ -25,7 +29,6 @@ const TIMEOUT_BETWEEN_MESSAGES = 500;
 export const messageAboutPayToday = async (): Promise<void> => {
   try {
     const users = await getPayWithFamily(PaymentDay.TODAY);
-
     if (users.length === 0) {
       console.log("[messageAboutPayToday] Нет пользователей для рассылки");
       return;
@@ -64,10 +67,10 @@ export const messageAboutPayToday = async (): Promise<void> => {
     }
     console.log("[messageAboutPayToday] Рассылка завершена");
     const user_ids = users.map((user) => user.user._id);
-
+    console.log(user_ids)
+    const removeFromServer = await removeUserKeyFromServer(user_ids);
+    console.log(removeFromServer, ' результат удаления с сервера');
     const deleted = await remove_keys(user_ids);
-
-    console.log(`Удалено ключей: ${deleted}`);
   } catch (error) {
     console.error(
       "[messageAboutPayToday] Ошибка получения пользователей:",

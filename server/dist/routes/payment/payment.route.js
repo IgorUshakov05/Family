@@ -68,10 +68,14 @@ router_payment.post("/payment/webhook", async (req, res) => {
         if (!freeServer) {
             throw new Error("No available VPN servers");
         }
-        // 5. Подключаемся к VPN Agent
         const secret = decrypt(freeServer.secretEncrypted);
         const server = new Server(freeServer.host, freeServer.apiPort, secret);
-        // 6. Создаём VPN-пользователя
+        try {
+            await server.deleteUser(user.login);
+        }
+        catch (error) {
+            console.log(error);
+        }
         const newKey = await server.createUser(user.login);
         console.log(newKey);
         if (!newKey.success) {

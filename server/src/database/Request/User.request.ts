@@ -22,6 +22,7 @@ interface FindUserToLoginResponse {
   data: {
     id: string;
     chat_id: number;
+    user_id_telegram: string;
     login: string;
     name: string;
     surname: string;
@@ -67,6 +68,7 @@ export const FindUserToLogin = async (
         chat_id: user.chat_id,
         login: user.login,
         name: user.name || "",
+        user_id_telegram: user.user_id_telegram || "",
         surname: user.surname || "",
       },
     };

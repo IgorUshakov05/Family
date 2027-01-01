@@ -11,16 +11,12 @@ export declare const ComeToFamily: (inviterID: string, newMemberID: string) => P
     success: boolean;
     message: string;
     family?: undefined;
+    chatIds?: undefined;
 } | {
     success: boolean;
     message: string;
-    family: import("mongoose").Document<unknown, {}, IFamily, {}, import("mongoose").DefaultSchemaOptions> & IFamily & Required<{
-        _id: string;
-    }> & {
-        __v: number;
-    } & {
-        id: string;
-    };
+    family: any;
+    chatIds: any;
 }>;
 export declare const DeleteFromFamily: (userID: string) => Promise<{
     family?: undefined;

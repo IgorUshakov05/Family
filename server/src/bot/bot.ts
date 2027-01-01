@@ -6,6 +6,9 @@ import paymentSceneWizard from "./scenes/payment_menu.js";
 import { markup_start } from "./markups/markaps.js";
 import autoPaymentScene from "./scenes/auto_pay_mange.js";
 import { autoPaymentActions } from "./action/auto_pay.js";
+import iphoneUseSceneWizard from "./scenes/iphone.js";
+import { instructionIPhone } from "./scenes/instructionIPhone.js";
+import familySceneWizard from "./scenes/family.js";
 
 const BOT_TOKEN = conf.BOT_TOKEN;
 
@@ -21,7 +24,9 @@ const stage = new Scenes.Stage<MyContext>([
   registrationWizard,
   paymentWizard,
   paymentSceneWizard,
+  familySceneWizard,
   autoPaymentScene,
+  iphoneUseSceneWizard,
 ]);
 
 bot.use(session());
@@ -59,8 +64,17 @@ bot.on("message", async (ctx: any) => {
     case "💳 Оформить подписку":
       await ctx.scene.enter("payment");
       break;
-    case "🤖 Автоплатеж":
-      await ctx.scene.enter("auto_pay_manage");
+    // case "🤖 Автоплатеж":
+    //   await ctx.scene.enter("auto_pay_manage");
+    // break;
+    case "🍏 Если у меня IPhone?":
+      await instructionIPhone(ctx);
+      break;
+    case "🍏 У меня IPhone":
+      await ctx.scene.enter("use_iphone");
+      break;
+    case "❤️ Семья":
+      await ctx.scene.enter("family");
       break;
     default:
       break;

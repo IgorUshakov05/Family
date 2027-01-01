@@ -1,13 +1,11 @@
 "use strict";
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.messageAboutPayToday = void 0;
 const messages_1 = require("../bot/messages");
 const sendMessage_1 = require("../bot/sendMessage");
-const AccessKey_request_1 = __importDefault(require("../database/Request/AccessKey.request"));
+const AccessKey_request_1 = require("../database/Request/AccessKey.request");
 const PaymentMethod_request_1 = require("../database/Request/PaymentMethod.request");
+const removeUserKeysOfServer_1 = require("./removeUserKeysOfServer");
 /** Цена подписки в зависимости от размера семьи */
 const getPrice = (familySize) => {
     switch (familySize) {
@@ -50,8 +48,10 @@ const messageAboutPayToday = async () => {
         }
         console.log("[messageAboutPayToday] Рассылка завершена");
         const user_ids = users.map((user) => user.user._id);
-        const deleted = await (0, AccessKey_request_1.default)(user_ids);
-        console.log(`Удалено ключей: ${deleted}`);
+        console.log(user_ids);
+        const removeFromServer = await (0, removeUserKeysOfServer_1.removeUserKeyFromServer)(user_ids);
+        console.log(removeFromServer, ' результат удаления с сервера');
+        const deleted = await (0, AccessKey_request_1.remove_keys)(user_ids);
     }
     catch (error) {
         console.error("[messageAboutPayToday] Ошибка получения пользователей:", error);

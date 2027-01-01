@@ -15,6 +15,26 @@ async (ctx) => {
     const { action, user_id } = ctx.scene.state;
     if (action === "invite" && user_id && user.success) {
         let invite = await ComeToFamily(user_id, user.data.id);
+        console.log(invite);
+        if (!invite.success) {
+            await ctx.reply(invite.message);
+            return ctx.scene.leave();
+        }
+        const newMemberName = [user.data.name, user.data.surname].filter(Boolean).join(" ") ||
+            "Новый участник";
+        const messageText = `👋 В семью вступил новый участник: ${newMemberName}`;
+        // Отправляем всем, кроме текущего пользователя
+        const currentChatId = ctx.chat?.id;
+        for (const chatId of invite.chatIds) {
+            if (String(chatId) === String(currentChatId))
+                continue; // пропускаем текущего
+            try {
+                await ctx.telegram.sendMessage(chatId, messageText);
+            }
+            catch (err) {
+                console.error(`Не удалось отправить сообщение chat_id=${chatId}:`, err);
+            }
+        }
         await ctx.reply(invite.message);
         return ctx.scene.leave();
     }
@@ -122,6 +142,26 @@ async (ctx) => {
         const { action, user_id } = ctx.scene.state;
         if (action === "invite" && user_id && result.success) {
             let invite = await ComeToFamily(user_id, result.user.id);
+            console.log(invite);
+            if (!invite.success) {
+                await ctx.reply(invite.message);
+                return ctx.scene.leave();
+            }
+            const newMemberName = [result.user.name, result.user.surname].filter(Boolean).join(" ") ||
+                "Новый участник";
+            const messageText = `👋 В семью вступил новый участник: ${newMemberName}`;
+            // Отправляем всем, кроме текущего пользователя
+            const currentChatId = ctx.chat?.id;
+            for (const chatId of invite.chatIds) {
+                if (String(chatId) === String(currentChatId))
+                    continue;
+                try {
+                    await ctx.telegram.sendMessage(chatId, messageText);
+                }
+                catch (err) {
+                    console.error(`Не удалось отправить сообщение chat_id=${chatId}:`, err);
+                }
+            }
             await ctx.reply(invite.message);
             return ctx.scene.leave();
         }

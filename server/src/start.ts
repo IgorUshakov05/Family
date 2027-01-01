@@ -5,7 +5,7 @@ const startAllService = async () => {
   try {
     await startServer();
 
-    await startBot();
+    // await startBot();
 
     console.log("🚀 Family Connect успешно запущен");
   } catch (error) {

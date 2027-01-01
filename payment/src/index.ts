@@ -3,7 +3,6 @@ import cron from "node-cron";
 import { connectDB } from "./database";
 import { messageAboutPayToday } from "./service/autoPay";
 import { messageAboutPayTomorrow } from "./service/spamMessageYestaday";
-
 const runDailyTasks = async () => {
   console.log("========== DAILY TASKS START ==========");
 
@@ -29,7 +28,7 @@ const main = async () => {
   cron.schedule(
     "0 10 * * *",
     async () => {
-      await runDailyTasks();
+  await runDailyTasks();
     },
     {
       timezone: "Asia/Krasnoyarsk",

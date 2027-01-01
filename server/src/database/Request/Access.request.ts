@@ -10,20 +10,51 @@ export type CreateAccessData = Omit<
 export const create_access = async (
   data: CreateAccessData,
 ): Promise<IAccess> => {
-  const existingAccess = await Access.findOne({
-    server: data.server,
-    login: data.login,
-  });
+  try {
+    // Ищем существующий доступ по уникальному идентификатору
+    const existingById = await Access.findOne({
+      id: (data as any).id,
+    });
 
-  console.log(data.uuid);
+    if (existingById) {
+      existingById.set(data);
+      await existingById.save();
 
-  if (existingAccess) {
-    existingAccess.set(data);
-    await existingAccess.save();
-    return existingAccess;
+      return existingById;
+    }
+
+    // Ищем доступ конкретного пользователя на сервере
+    const existingAccess = await Access.findOne({
+      server: data.server,
+      login: data.login,
+    });
+
+    if (existingAccess) {
+      existingAccess.set(data);
+      await existingAccess.save();
+
+      return existingAccess;
+    }
+
+    return await Access.create(data);
+  } catch (error: any) {
+    // Защита от гонки при параллельном создании
+    if (error?.code === 11000) {
+      const existingAccess = await Access.findOne({
+        server: data.server,
+        login: data.login,
+      });
+
+      if (existingAccess) {
+        existingAccess.set(data);
+        await existingAccess.save();
+
+        return existingAccess;
+      }
+    }
+
+    throw error;
   }
-
-  return Access.create(data);
 };
 
 export const get_server_with_fewest_users =

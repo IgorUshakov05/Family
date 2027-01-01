@@ -15,6 +15,7 @@ interface FindUserToLoginResponse {
     data: {
         id: string;
         chat_id: number;
+        user_id_telegram: string;
         login: string;
         name: string;
         surname: string;

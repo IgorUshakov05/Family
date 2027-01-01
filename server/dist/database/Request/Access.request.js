@@ -2,17 +2,43 @@ import Access from "../Schema/AccessSchema.js";
 import ServersSchema from "../Schema/ServersSchema.js";
 import User from "../Schema/UserSchema.js";
 export const create_access = async (data) => {
-    const existingAccess = await Access.findOne({
-        server: data.server,
-        login: data.login,
-    });
-    console.log(data.uuid);
-    if (existingAccess) {
-        existingAccess.set(data);
-        await existingAccess.save();
-        return existingAccess;
+    try {
+        // Ищем существующий доступ по уникальному идентификатору
+        const existingById = await Access.findOne({
+            id: data.id,
+        });
+        if (existingById) {
+            existingById.set(data);
+            await existingById.save();
+            return existingById;
+        }
+        // Ищем доступ конкретного пользователя на сервере
+        const existingAccess = await Access.findOne({
+            server: data.server,
+            login: data.login,
+        });
+        if (existingAccess) {
+            existingAccess.set(data);
+            await existingAccess.save();
+            return existingAccess;
+        }
+        return await Access.create(data);
     }
-    return Access.create(data);
+    catch (error) {
+        // Защита от гонки при параллельном создании
+        if (error?.code === 11000) {
+            const existingAccess = await Access.findOne({
+                server: data.server,
+                login: data.login,
+            });
+            if (existingAccess) {
+                existingAccess.set(data);
+                await existingAccess.save();
+                return existingAccess;
+            }
+        }
+        throw error;
+    }
 };
 export const get_server_with_fewest_users = async () => {
     const servers = await ServersSchema.aggregate([

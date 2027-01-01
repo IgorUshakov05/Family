@@ -1,5 +1,6 @@
 import User from "../Schema/UserSchema.js";
 import { Family, IFamily } from "../Schema/FamilySchema.js";
+import { AnyARecord } from "dns";
 
 type FindFamilyResult =
   | { success: false; message: string }
@@ -85,19 +86,26 @@ export const ComeToFamily = async (inviterID: string, newMemberID: string) => {
     }
 
     if (!inviterFamily) {
-      // Создаём новую семью из двух пользователей
       const newFamily = await Family.create({
         users_id: [inviter._id, newMember._id],
       });
 
+      const populatedFamily:any = await Family.findById(newFamily._id).populate(
+        "users_id",
+        "chat_id name user_id_telegram",
+      );
+      const chatIds = populatedFamily.users_id
+        .map((u:any) => u.chat_id)
+        .filter(Boolean);
+
       return {
         success: true,
         message: "Семья успешно создана! 🎉 Вы теперь вместе!",
-        family: newFamily,
+        family: populatedFamily,
+        chatIds,
       };
     }
 
-    // Если семья уже существует — добавляем нового участника
     const updatedFamily = await Family.findOneAndUpdate(
       {
         _id: inviterFamily._id,
@@ -113,7 +121,6 @@ export const ComeToFamily = async (inviterID: string, newMemberID: string) => {
       },
       { new: true },
     );
-
     if (!updatedFamily) {
       return {
         success: false,
@@ -121,11 +128,21 @@ export const ComeToFamily = async (inviterID: string, newMemberID: string) => {
           "Не удалось присоединиться к семье. Возможно, все места уже заняты.",
       };
     }
+    const populatedFamily:any = await Family.findById(updatedFamily._id).populate(
+      "users_id",
+      "chat_id name user_id_telegram",
+    );
 
+    const chatIds:any = populatedFamily.users_id
+      .map((u:any) => u.chat_id)
+      .filter(Boolean);
+
+   
     return {
       success: true,
       message: "Вы успешно присоединились к семье! 🎉",
       family: updatedFamily,
+      chatIds
     };
   } catch (error) {
     console.error("ComeToFamily error:", error);
