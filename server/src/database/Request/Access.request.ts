@@ -38,21 +38,14 @@ export const create_access = async (
 
     return await Access.create(data);
   } catch (error: any) {
-    // Защита от гонки при параллельном создании
     if (error?.code === 11000) {
-      const existingAccess = await Access.findOne({
-        server: data.server,
-        login: data.login,
-      });
-
-      if (existingAccess) {
-        existingAccess.set(data);
-        await existingAccess.save();
-
-        return existingAccess;
+      const byId = await Access.findOne({ id: (data as any).id });
+      if (byId) {
+        byId.set(data);
+        await byId.save();
+        return byId;
       }
     }
-
     throw error;
   }
 };
