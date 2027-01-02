@@ -1,0 +1,3 @@
+впн.хантим.рф {
+    reverse_proxy server:4000
+}

@@ -41,9 +41,23 @@ services:
       retries: 5
     networks:
       - app-net
+  caddy:
+      image: caddy:2-alpine
+      restart: unless-stopped
+      ports:
+        - "80:80"
+        - "443:443"
+      volumes:
+        - ./Caddyfile:/etc/caddy/Caddyfile
+        - caddy_data:/data
+        - caddy_config:/config
+
+
 
 volumes:
   mongo_data:
+  caddy_data:
+  caddy_config:
 
 networks:
   app-net:
